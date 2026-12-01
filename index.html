@@ -1,57 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<head lang="en">
+<head>
   <meta charset="UTF-8">
-  <title>Geoapify + Leaflet: Address Search Plugin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try the Geoapify Leaflet address search plugin in a live map demo and see how to add address autocomplete to Leaflet.">
+  <link rel="canonical" href="https://geoapify.github.io/leaflet-address-search-plugin/">
+  <title>Leaflet Address Search Plugin Demo | Geoapify</title>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
   <link rel="stylesheet" href="./src/L.Control.GeoapifyAddressSearch.css" />
   <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.3.1/styles/a11y-light.min.css">
+  <link rel="stylesheet" href="./examples/demo-layout.css" />
 
-  <style>
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .header {
-      height: 155px;
-      padding: 0 20px;
-    }
-
-    .demo-container {
-      flex: 1;
-      max-height: calc(100% - 155px);
-      display: flex;
-      flex-direction: row;
-    }
-
-    #my-map {
-      flex: 1;
-    }
-
-    .code-container {
-      padding: 10px;
-      min-width: 600px;
-      max-width: 600px;
-
-      overflow-y: auto;
-    }
-  </style>
 </head>
 
 <body>
   <div class="header">
-    <h1>Geoapify + Leaflet: Address Search Plugin Demo</h1>
-    <h3>Add an address autocomplete to a Leaflet map</h3>
+    <h1>Leaflet Address Search Plugin</h1>
+    <h2>Try Geoapify address autocomplete on a live map</h2>
     <p>More examples: <a href="examples/styling.html">Custom styling</a>, <a href="examples/localization.html">Localize results</a>,
       <a href="examples/user-location.html">Search nearby</a>, <a href="examples/icons.html">Beautiful markers</a>
     </p>
@@ -59,14 +26,14 @@
   <div class="demo-container">
     <div id="my-map"></div>
     <div class="code-container">
-      <p>This plugin uses <a href="https://www.geoapify.com/" target="_blank">Geoapify Location Platform</a> to search
+      <p>This plugin uses <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify Location Platform</a> to search
         addresses and suggests address completion.
         You can read about the result addresses format on <a
-          href="https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/" target="_blank">the documentation
+          href="https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/" target="_blank" rel="noopener">the documentation
           page</a>.
       </p>
       <p>You'll need an API key to use Geoapify. Register now and get your key on <a
-          href="https://myprojects.geoapify.com/" target="_blank">myprojects.geoapify.com</a>. Free accounts permit up
+          href="https://myprojects.geoapify.com/" target="_blank" rel="noopener">myprojects.geoapify.com</a>. Free accounts permit up
         to 3000 requests a day.</p>
       <p>Here is a sample of how to add the Address Search Plugin to your Leaflet map:</p>
       <pre><code class="language-js">
@@ -74,13 +41,11 @@ var map = L.map('my-map').setView([48.1500327, 11.5753989], 6);
 var marker = null;
 
 var myAPIKey = "YOUR_API_KEY"; // Get an API Key on https://myprojects.geoapify.com
-var mapURL = L.Browser.retina
-  ? `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}.png?apiKey={apiKey}`
-  : `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
+var mapURL = `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
 
 // Add map tiles layer. Set 20 as the maximal zoom and provide map data attribution.
 L.tileLayer(mapURL, {
-  attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow" target="_blank">© OpenStreetMap</a> contributors',
+  attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow noopener" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow noopener" target="_blank">© OpenStreetMap</a> contributors',
   apiKey: myAPIKey,
   mapStyle: "osm-bright-smooth", // More map styles on https://apidocs.geoapify.com/docs/maps/map-tiles/
   maxZoom: 20
@@ -129,13 +94,11 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
     // The API Key provided is restricted to the plugin demo
     // Get your own API Key on https://myprojects.geoapify.com
     var myAPIKey = "d797ff206eda4d1a804ab31d002f0f41";
-    var mapURL = L.Browser.retina
-      ? `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}.png?apiKey={apiKey}`
-      : `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
+    var mapURL = `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
 
     // Add map tiles layer. Set 20 as the maximal zoom and provide map data attribution.
     L.tileLayer(mapURL, {
-      attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow" target="_blank">© OpenStreetMap</a> contributors',
+      attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow noopener" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow noopener" target="_blank">© OpenStreetMap</a> contributors',
       apiKey: myAPIKey,
       mapStyle: "osm-bright-smooth", // More map styles on https://apidocs.geoapify.com/docs/maps/map-tiles/
       maxZoom: 20

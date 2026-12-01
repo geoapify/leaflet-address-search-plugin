@@ -1,58 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<head lang="en">
+<head>
   <meta charset="UTF-8">
-  <title>Geoapify + Leaflet: Address Search Plugin - styling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Show Geoapify address suggestions and selected places as custom Leaflet markers in a live map demo.">
+  <link rel="canonical" href="https://geoapify.github.io/leaflet-address-search-plugin/examples/icons.html">
+  <title>Leaflet Address Suggestion Markers | Geoapify</title>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
   <link rel="stylesheet" href="../src/L.Control.GeoapifyAddressSearch.css" />
   <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.3.1/styles/a11y-light.min.css">
+  <link rel="stylesheet" href="./demo-layout.css" />
 
-  <style>
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .header {
-      height: 155px;
-      padding: 0 20px;
-    }
-
-    .demo-container {
-      flex: 1;
-      max-height: calc(100% - 155px);
-      display: flex;
-      flex-direction: row;
-    }
-
-    #my-map {
-      flex: 1;
-    }
-
-    .code-container {
-      padding: 10px;
-      min-width: 600px;
-      max-width: 600px;
-
-      overflow-y: auto;
-    }
-  </style>
 </head>
 
 <body>
   <div class="header">
-    <h1>Geoapify + Leaflet: Address Search Plugin Demo</h1>
-    <h3>Show locations with beautiful markers</h3>
-    <p>More examples: <a href="../index.html">Add the address autocomplete plugin</a>,
+    <h1>Show Address Suggestions with Leaflet Markers</h1>
+    <h2>Visualize suggestions and selected places on the map</h2>
+    <p>More examples: <a href="../">Add the address autocomplete plugin</a>,
       <a href="styling.html">Custom style</a>,
       <a href="localization.html">Localize results</a>,
       <a href="user-location.html">Search nearby</a>
@@ -61,9 +28,9 @@
   <div class="demo-container">
     <div id="my-map"></div>
     <div class="code-container">
-      <p>The <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> Address Autocomplete plugin notifies when new addresses are suggested and when an address has been selected. 
+      <p>The <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> Address Autocomplete plugin notifies when new addresses are suggested and when an address has been selected.
         So, you can visualize the suggestions and results on a map.</p>
-      <p>Make your maps more attractive by using <a href="https://apidocs.geoapify.com/playground/icon/" target="_blank">the Marker Icon API</a> by generating a set of customizable markers for your maps:</p>
+      <p>Make your maps more attractive by using <a href="https://apidocs.geoapify.com/playground/icon/" target="_blank" rel="noopener">the Marker Icon API</a> by generating a set of customizable markers for your maps:</p>
       <pre><code class="language-js">
 var marker = null;
 var suggestionMarkers = [];
@@ -121,10 +88,12 @@ const addressSearchControl = L.control.addressSearch(myAPIKey /* get an API Key 
     const bbox = L.latLngBounds();
     suggestions.forEach(suggestion => {
       bbox.extend([suggestion.lat, suggestion.lon]);
-      suggestionMarkers.push(L.marker([suggestion.lat, suggestion.lon], {icon: suggestionsMarkerIcon}).bindPopup(suggestion.formatted).addTo(map));
+      const popupContent = document.createElement('span');
+      popupContent.textContent = suggestion.formatted;
+      suggestionMarkers.push(L.marker([suggestion.lat, suggestion.lon], {icon: suggestionsMarkerIcon}).bindPopup(popupContent).addTo(map));
     });
 
-    if (bbox.isValid) {
+    if (bbox.isValid()) {
       map.fitBounds(bbox, { padding: [100, 100] })
     } else {
       map.setView([suggestions[0].lat, suggestions[0].lon], 15);
@@ -151,13 +120,11 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
     // The API Key provided is restricted to the plugin demo
     // Get your own API Key on https://myprojects.geoapify.com
     var myAPIKey = "d797ff206eda4d1a804ab31d002f0f41";
-    var mapURL = L.Browser.retina
-      ? `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}.png?apiKey={apiKey}`
-      : `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
+    var mapURL = `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
 
     // Add map tiles layer. Set 20 as the maximal zoom and provide map data attribution.
     L.tileLayer(mapURL, {
-      attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow" target="_blank">© OpenStreetMap</a> contributors',
+      attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow noopener" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow noopener" target="_blank">© OpenStreetMap</a> contributors',
       apiKey: myAPIKey,
       mapStyle: "dark-matter-brown", // More map styles on https://apidocs.geoapify.com/docs/maps/map-tiles/
       maxZoom: 20
@@ -222,10 +189,12 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
         const bbox = L.latLngBounds();
         suggestions.forEach(suggestion => {
           bbox.extend([suggestion.lat, suggestion.lon]);
-          suggestionMarkers.push(L.marker([suggestion.lat, suggestion.lon], {icon: suggestionsMarkerIcon}).bindPopup(suggestion.formatted).addTo(map));
+          const popupContent = document.createElement('span');
+          popupContent.textContent = suggestion.formatted;
+          suggestionMarkers.push(L.marker([suggestion.lat, suggestion.lon], {icon: suggestionsMarkerIcon}).bindPopup(popupContent).addTo(map));
         });
 
-        if (bbox.isValid) {
+        if (bbox.isValid()) {
           map.fitBounds(bbox, { padding: [100, 100] })
         } else {
           map.setView([suggestions[0].lat, suggestions[0].lon], 15);

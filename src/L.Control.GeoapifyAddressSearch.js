@@ -17,8 +17,9 @@
         _map: null,
         _apiKey: null,
         _focusedItemIndex: -1,
-        _currentPromiseReject: null,
         _currentTimeout: null,
+        _requestId: 0,
+        _draggingDisabledByControl: false,
         _currentItems: null,
         _autocompleteItemsElement: null,
         _noResultsElement: null,
@@ -32,6 +33,7 @@
             noResultsPlaceholder: "No results found",
             resultCallback: null,
             suggestionsCallback: null,
+            errorCallback: null,
             lang: null,
             mapViewBias: false
         },
@@ -59,27 +61,47 @@
 
             L.DomEvent.addListener(input, 'dblclick', L.DomEvent.stopPropagation);
 
-            L.DomEvent.addListener(container, 'mouseover', () => {
-                this._map.dragging.disable();
-            });
-
-            L.DomEvent.addListener(container, 'mouseout', () => {
-                this._map.dragging.enable();
-            });
+            L.DomEvent.addListener(container, 'mouseenter', this._disableMapDragging, this);
+            L.DomEvent.addListener(container, 'mouseleave', this._restoreMapDragging, this);
 
             const clearButton = this._clearButton = L.DomUtil.create("div", `${classPrefix}-clear-button`, container);
             this._addIcon(clearButton, 'search');
 
             L.DomEvent.addListener(clearButton, 'click', this._clearFieldAndNotify, this);
-            map.on('click', () => {
-                this._closeDropDownList();
-            });
+            map.on('click', this._closeDropDownList, this);
 
             return container;
+        },
+        onRemove: function (map) {
+            map.off('click', this._closeDropDownList, this);
+            this._cancelPendingRequest();
+            this._closeDropDownList();
+            this._currentItems = null;
+            this._focusedItemIndex = -1;
+            this._restoreMapDragging();
         },
         initialize: function (apiKey, options) {
             this._apiKey = apiKey;
             L.Util.setOptions(this, options);
+        },
+        _disableMapDragging: function () {
+            if (this._map.dragging.enabled()) {
+                this._map.dragging.disable();
+                this._draggingDisabledByControl = true;
+            }
+        },
+        _restoreMapDragging: function () {
+            if (this._draggingDisabledByControl) {
+                this._map.dragging.enable();
+                this._draggingDisabledByControl = false;
+            }
+        },
+        _cancelPendingRequest: function () {
+            this._requestId++;
+            if (this._currentTimeout !== null) {
+                window.clearTimeout(this._currentTimeout);
+                this._currentTimeout = null;
+            }
         },
         _addIcon: (element, iconKey, rotate) => {
 
@@ -126,19 +148,7 @@
             this._clearButton.classList.remove("visible");
             this._addIcon(this._clearButton, 'search');
 
-            // Cancel previous request
-            if (this._currentPromiseReject) {
-                this._currentPromiseReject({
-                    canceled: true
-                });
-                this._currentPromiseReject = null;
-            }
-
-            // Cancel previous timeout
-            if (this._currentTimeout) {
-                window.clearTimeout(this._currentTimeout);
-                this._currentTimeout = null;
-            }
+            this._cancelPendingRequest();
 
             this._closeDropDownList();
             this._notifyValueSelected(null);
@@ -169,19 +179,7 @@
             this._focusedItemIndex = -1;
             this._currentItems = null;
 
-            // Cancel previous request
-            if (this._currentPromiseReject) {
-                this._currentPromiseReject({
-                    canceled: true
-                });
-                this._currentPromiseReject = null;
-            }
-
-            // Cancel previous timeout
-            if (this._currentTimeout) {
-                window.clearTimeout(this._currentTimeout);
-                this._currentTimeout = null;
-            }
+            this._cancelPendingRequest();
 
             if (!currentValue) {
                 this._notifyValueSelected(null);
@@ -244,8 +242,8 @@
                     /* Create a DIV element for each element: */
                     const itemElement = L.DomUtil.create('div', `geoapify-autocomplete-item result`, this._autocompleteItemsElement);
 
-                    const textElement = L.DomUtil.create('span', 'address', itemElement)
-                    textElement.innerHTML = this._getStyledAddress(address, this._input.value);
+                    const textElement = L.DomUtil.create('span', 'address', itemElement);
+                    textElement.appendChild(this._getStyledAddress(address, this._input.value));
 
                     itemElement.addEventListener("click", (event) => {
                         L.DomEvent.stopPropagation(event);
@@ -256,7 +254,8 @@
                 /* create a DIV element with NoResults */
                 this._noResultsElement = L.DomUtil.create('div', `geoapify-autocomplete-items`, this._container);
                 const item = L.DomUtil.create('div', `geoapify-autocomplete-item empty`, this._noResultsElement);
-                item.innerHTML = `<span class="no-results">${this.options.noResultsPlaceholder}</span>`
+                const noResultsText = L.DomUtil.create('span', 'no-results', item);
+                noResultsText.textContent = this.options.noResultsPlaceholder;
             }
         },
         _closeDropDownList: function () {
@@ -274,7 +273,6 @@
                 this._currentItems = null;
             }
 
-            this._map.dragging.enable();
         },
         _click: function (event) {
             if (!this._autocompleteItemsElement && !this._noResultsElement) {
@@ -295,58 +293,72 @@
             }
         },
         _generateUrl: function (value) {
-            let url = `${this.options.autocompleteUrl}?text=${encodeURIComponent(value)}&apiKey=${this._apiKey}&format=json`;
+            const url = new URL(this.options.autocompleteUrl, window.location.href);
+            url.searchParams.set('text', value);
+            url.searchParams.set('apiKey', this._apiKey);
+            url.searchParams.set('format', 'json');
             // Add type of the location if set. Learn more about possible parameters on https://apidocs.geoapify.com/docs/geocoding/api/api
 
             if (this.options.resultsLimit) {
-                url += `&limit=${this.options.resultsLimit}`;
+                url.searchParams.set('limit', this.options.resultsLimit);
             }
 
             if (this.options.lang) {
-                url += `&lang=${this.options.lang}`;
+                url.searchParams.set('lang', this.options.lang);
             }
 
             if (this.options.mapViewBias) {
                 const rect = this._map.getBounds();
 
-                url += `&bias=rect:${rect.toBBoxString()}`;
+                url.searchParams.set('bias', `rect:${rect.toBBoxString()}`);
             }
 
-            return url;
+            return url.toString();
+        },
+        _makeSearchError: function (type, message, query, status) {
+            const error = { type, message, query };
+            if (status !== undefined) error.status = status;
+            return error;
         },
         _geocodeWithDelay: function (value) {
+            const requestId = ++this._requestId;
             this._currentTimeout = window.setTimeout(() => {
-                /* Create a new promise and send geocoding request */
-                const promise = new Promise((resolve, reject) => {
-                    this._currentPromiseReject = reject;
-                    
-                    this._addIcon(this._clearButton, "spinner", true);
+                this._currentTimeout = null;
+                this._addIcon(this._clearButton, "spinner", true);
 
-                    let url = this._generateUrl(value);
+                Promise.resolve()
+                    .then(() => fetch(this._generateUrl(value)))
+                    .catch(() => {
+                        throw this._makeSearchError('network', 'Address search request failed', value);
+                    })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw this._makeSearchError('http', `Address search failed with status ${response.status}`, value, response.status);
+                        }
+                        return Promise.resolve()
+                            .then(() => response.json())
+                            .then((data) => {
+                                if (!data || !Array.isArray(data.results)) {
+                                    throw this._makeSearchError('invalid-response', 'Address search returned an invalid response', value);
+                                }
+                                return data.results;
+                            }, () => {
+                                throw this._makeSearchError('invalid-response', 'Address search returned an invalid response', value);
+                            });
+                    })
+                    .then((results) => {
+                        if (requestId !== this._requestId) return;
 
-                    fetch(url)
-                        .then((response) => {
+                        this._addIcon(this._clearButton, "close");
+                        this._currentItems = results;
+                        this._notifySuggestions(this._currentItems);
+                        if (requestId === this._requestId) this._openDropDownList();
+                    }, (error) => {
+                        if (requestId !== this._requestId) return;
 
-                            this._addIcon(this._clearButton, "close");
-
-                            if (response.ok) {
-                                response.json().then(data => resolve(data));
-                            } else {
-                                response.json().then(data => reject(data));
-                            }
-                        });
-                });
-
-                promise.then((data) => {
-                    this._currentItems = data.results;
-                    this._notifySuggestions(this._currentItems);
-                    this._openDropDownList();
-                }, (err) => {
-                    if (!err.canceled) {
-                        // no results
-
-                    }
-                });
+                        this._addIcon(this._clearButton, "close");
+                        if (this.options.errorCallback) this.options.errorCallback(error);
+                    });
             }, this.options.debounceDelay);
         },
         _getStyledAddress: function (address, currentValue) {
@@ -363,15 +375,22 @@
                 secondaryPart = parts.slice(mainElements).join(', ');
             }
 
+            const result = document.createDocumentFragment();
+            const mainElement = L.DomUtil.create('span', 'main-part', result);
+            const secondaryElement = L.DomUtil.create('span', 'secondary-part');
             const valueIndex = mainPart.toLowerCase().indexOf(currentValue.toLowerCase());
             if (valueIndex >= 0) {
-                mainPart = mainPart.substring(0, valueIndex) +
-                    `<strong>${mainPart.substring(valueIndex, valueIndex + currentValue.length)}</strong>` +
-                    mainPart.substring(valueIndex + currentValue.length);
-
+                mainElement.appendChild(document.createTextNode(mainPart.substring(0, valueIndex)));
+                const matchElement = L.DomUtil.create('strong', '', mainElement);
+                matchElement.textContent = mainPart.substring(valueIndex, valueIndex + currentValue.length);
+                mainElement.appendChild(document.createTextNode(mainPart.substring(valueIndex + currentValue.length)));
+            } else {
+                mainElement.textContent = mainPart;
             }
 
-            return `<span class="main-part">${mainPart}</span><span class="secondary-part">${secondaryPart}</span>`
+            secondaryElement.textContent = secondaryPart;
+            result.appendChild(secondaryElement);
+            return result;
         }
     });
 

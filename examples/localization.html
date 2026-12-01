@@ -1,58 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<head lang="en">
+<head>
   <meta charset="UTF-8">
-  <title>Geoapify + Leaflet: Address Search Plugin - styling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Localize Geoapify Leaflet address autocomplete to Spanish, including the input and no-results text, in a live demo.">
+  <link rel="canonical" href="https://geoapify.github.io/leaflet-address-search-plugin/examples/localization.html">
+  <title>Localize Leaflet Address Search | Geoapify</title>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
   <link rel="stylesheet" href="../src/L.Control.GeoapifyAddressSearch.css" />
   <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.3.1/styles/a11y-light.min.css">
+  <link rel="stylesheet" href="./demo-layout.css" />
 
-  <style>
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .header {
-      height: 155px;
-      padding: 0 20px;
-    }
-
-    .demo-container {
-      flex: 1;
-      max-height: calc(100% - 155px);
-      display: flex;
-      flex-direction: row;
-    }
-
-    #my-map {
-      flex: 1;
-    }
-
-    .code-container {
-      padding: 10px;
-      min-width: 600px;
-      max-width: 600px;
-
-      overflow-y: auto;
-    }
-  </style>
 </head>
 
 <body>
   <div class="header">
-    <h1>Geoapify + Leaflet: Address Search Plugin Demo</h1>
-    <h3>Localize the address autocomplete to get results on your language</h3>
-    <p>More examples: <a href="../index.html">Add the address autocomplete plugin</a>, <a href="styling.html">Custom
+    <h1>Localize Leaflet Address Search</h1>
+    <h2>Show address suggestions in Spanish</h2>
+    <p>More examples: <a href="../">Add the address autocomplete plugin</a>, <a href="styling.html">Custom
         style</a>,
       <a href="user-location.html">Search nearby</a>, <a href="icons.html">Beautiful markers</a>
     </p>
@@ -60,7 +27,7 @@
   <div class="demo-container">
     <div id="my-map"></div>
     <div class="code-container">
-      <p>You can localize the <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> Address Search control by
+      <p>You can localize the <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> Address Search control by
         providing the "lang" parameter as an option.
         In addition, it's possible to change the input field placeholder and "No results" record:</p>
 
@@ -81,7 +48,7 @@ const addressSearchControl = L.control.addressSearch(myAPIKey /* get an API Key 
 map.addControl(addressSearchControl);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
       </code></pre>
-      <h3>Supported languages</h3>
+      <h2>Supported languages</h2>
       <p>ab, aa, af, ak, sq, am, ar, an, hy, as, av, ae, ay, az, bm, ba, eu, be, bn, bh, bi, bs, br, bg, my, ca, ch, ce,
         ny, zh, cv, kw, co, cr, hr, cs, da, dv, nl, en, eo, et, ee, fo, fj, fi, fr, ff, gl, ka, de, el, gn, gu, ht, ha,
         he, hz, hi, ho, hu, ia, id, ie, ga, ig, ik, io, is, it, iu, ja, jv, kl, kn, kr, ks, kk, km, ki, rw, ky, kv, kg,
@@ -106,13 +73,11 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
     // The API Key provided is restricted to the plugin demo
     // Get your own API Key on https://myprojects.geoapify.com
     var myAPIKey = "d797ff206eda4d1a804ab31d002f0f41";
-    var mapURL = L.Browser.retina
-      ? `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}.png?apiKey={apiKey}`
-      : `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
+    var mapURL = `https://maps.geoapify.com/v1/tile/{mapStyle}/{z}/{x}/{y}@2x.png?apiKey={apiKey}`;
 
     // Add map tiles layer. Set 20 as the maximal zoom and provide map data attribution.
     L.tileLayer(mapURL, {
-      attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow" target="_blank">© OpenStreetMap</a> contributors',
+      attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | <a href="https://openmaptiles.org/" rel="nofollow noopener" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" rel="nofollow noopener" target="_blank">© OpenStreetMap</a> contributors',
       apiKey: myAPIKey,
       mapStyle: "klokantech-basic", // More map styles on https://apidocs.geoapify.com/docs/maps/map-tiles/
       maxZoom: 20
